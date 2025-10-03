@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AMU Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Copied all styles from the original file for consistency */
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 28px;
+            color: var(--secondary);
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--secondary);
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        /* Admin Dashboard - **MODIFIED TO BE VISIBLE BY DEFAULT** */
+        .admin-dashboard {
+            display: block; /* Was 'none' in original file */
+            margin: 30px 0;
+        }
+        
+        .admin-panel {
+            background-color: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .admin-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--light);
+        }
+        
+        .admin-nav button {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .admin-nav button.active {
+            border-bottom: 3px solid var(--secondary);
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .admin-tab {
+             display: none;
+        }
+        
+        .admin-tab.active {
+            display: block;
+        }
+
+        .time-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .time-filter button {
+            padding: 8px 15px;
+            border: 1px solid var(--light);
+            background-color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .time-filter button.active {
+            background-color: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        .high-usage, .low-usage {
+            margin-bottom: 25px;
+        }
+        
+        .city-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .city-item {
+            padding: 10px 15px;
+            background-color: var(--light);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .city-item.high {
+            border-left: 4px solid var(--danger);
+        }
+        
+        .city-item.low {
+            border-left: 4px solid var(--success);
+        }
+        
+        .city-item:hover {
+            background-color: #dfe6e9;
+        }
+        
+        .alert-btn {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+        
+        .alert-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .professionals-list {
+            display: none;
+            margin-top: 15px;
+            background-color: var(--light);
+            padding: 15px;
+            border-radius: 4px;
+        }
+        
+        .professional-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #bdc3c7;
+        }
+        
+        .professional-item:last-child {
+            border-bottom: none;
+        }
+        
+        .compare-section {
+            margin-top: 20px;
+        }
+        
+        .medicine-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .medicine-selector select {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .comparison-chart {
+            height: 250px;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--primary);
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 50px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-shield-virus"></i>
+                    <h1>AMU Portal</h1>
+                </div>
+                </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="admin-dashboard" id="adminDashboard">
+            <div class="admin-panel">
+                <h2 class="section-title"><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+                <div class="admin-nav">
+                    <button class="active" data-tab="dashboard">AMU Dashboard</button>
+                    <button data-tab="high-usage">High AMU Areas</button>
+                    <button data-tab="low-usage">Low AMU Areas</button>
+                    <button data-tab="compare">Compare Medicines</button>
+                </div>
+                
+                <div class="admin-tab active" id="dashboard-tab">
+                    <div class="time-filter">
+                        <button class="active">1 Month</button>
+                        <button>3 Months</button>
+                        <button>6 Months</button>
+                        <button>1 Year</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="adminAmuChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="admin-tab" id="high-usage-tab">
+                    <div class="high-usage">
+                        <h3>Areas with High AMU Usage</h3>
+                        <div class="city-list">
+                            <div class="city-item high" data-city="Metropolis">Metropolis</div>
+                            <div class="city-item high" data-city="Central City">Central City</div>
+                            <div class="city-item high" data-city="Gotham">Gotham</div>
+                            <div class="city-item high" data-city="Star City">Star City</div>
+                        </div>
+                        <button class="alert-btn"><i class="fas fa-bell"></i> Send Alert to Professionals</button>
+                    </div>
+                    <div class="professionals-list" id="highUsageProfessionals">
+                        <h4>Veterinarians & Pharmacists in <span id="highCityName">Metropolis</span></h4>
+                        <div class="professional-item">
+                            <span>Dr. John Smith (Veterinarian)</span>
+                            <span>Contact: 555-1234</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-tab" id="low-usage-tab">
+                     <div class="low-usage">
+                        <h3>Areas with Low AMU Usage</h3>
+                        <div class="city-list">
+                            <div class="city-item low" data-city="Smallville">Smallville</div>
+                            <div class="city-item low" data-city="Riverdale">Riverdale</div>
+                        </div>
+                    </div>
+                     <div class="professionals-list" id="lowUsageProfessionals">
+                        <h4>Veterinarians & Pharmacists in <span id="lowCityName">Smallville</span></h4>
+                        <div class="professional-item">
+                            <span>Dr. Emily Davis (Veterinarian)</span>
+                            <span>Contact: 555-3456</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-tab" id="compare-tab">
+                    <div class="compare-section">
+                        <h3>Compare AMU Ratios of Similar Medicines</h3>
+                        <div class="medicine-selector">
+                            <select id="medicine1">
+                                <option value="">Select Medicine 1</option>
+                                <option value="antibiotic-a">Antibiotic A</option>
+                                <option value="antibiotic-b">Antibiotic B</option>
+                            </select>
+                            <select id="medicine2">
+                                <option value="">Select Medicine 2</option>
+                                <option value="antibiotic-a">Antibiotic A</option>
+                                <option value="antibiotic-b">Antibiotic B</option>
+                            </select>
+                        </div>
+                        <div class="comparison-chart">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+       </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // This function will run as soon as the admin page loads
+        initializeAdminDashboard();
+    });
+
+    // This is our main function to fetch all the initial data
+    async function initializeAdminDashboard() {
+        try {
+            // 1. Fetch data for the main dashboard chart and render it
+            const chartResponse = await fetch('/api/admin/dashboard-data');
+            const chartData = await chartResponse.json();
+            renderAdminChart(chartData);
+
+            // 2. Fetch and display the list of high-usage areas
+            const highUsageResponse = await fetch('/api/admin/high-usage-areas');
+            const highUsageCities = await highUsageResponse.json();
+            populateCityList('high-usage-tab', highUsageCities, 'high');
+
+            // 3. Fetch and display the list of low-usage areas
+            const lowUsageResponse = await fetch('/api/admin/low-usage-areas');
+            const lowUsageCities = await lowUsageResponse.json();
+            populateCityList('low-usage-tab', lowUsageCities, 'low');
+            
+            // 4. Fetch and render the comparison chart
+            const compareResponse = await fetch('/api/admin/compare-medicines');
+            const comparisonData = await compareResponse.json();
+            renderComparisonChart(comparisonData);
+
+        } catch (error) {
+            console.error('Failed to initialize admin dashboard:', error);
+        }
+    }
+
+    // Function to render the main bar chart
+    function renderAdminChart(data) {
+        new Chart(document.getElementById('adminAmuChart'), {
+            type: 'bar',
+            data: data, // Use data from the API
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100 } }
+            }
+        });
+    }
+
+    // Function to render the medicine comparison radar chart
+    function renderComparisonChart(data) {
+        new Chart(document.getElementById('comparisonChart'), {
+            type: 'radar',
+            data: data, // Use data from the API
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { r: { beginAtZero: true, max: 100 } }
+            }
+        });
+    }
+
+    // Function to dynamically create the lists of cities
+    function populateCityList(tabId, cities, type) {
+        const container = document.querySelector(`#${tabId} .city-list`);
+        container.innerHTML = ''; // Clear any hardcoded cities
+
+        cities.forEach(city => {
+            const cityDiv = document.createElement('div');
+            cityDiv.className = `city-item ${type}`;
+            cityDiv.textContent = city.name;
+            cityDiv.dataset.cityId = city.id; // Store the ID (e.g., 'metropolis')
+            cityDiv.dataset.cityName = city.name; // Store the name (e.g., 'Metropolis')
+
+            // Add a click listener to each city item
+            cityDiv.addEventListener('click', handleCityClick);
+            
+            container.appendChild(cityDiv);
+        });
+    }
+
+    // This function runs when any city item is clicked
+    async function handleCityClick(event) {
+        const cityItem = event.currentTarget;
+        const cityId = cityItem.dataset.cityId;
+        const cityName = cityItem.dataset.cityName;
+        const isHighUsage = cityItem.classList.contains('high');
+
+        // Determine which professionals list to show
+        const professionalsListId = isHighUsage ? 'highUsageProfessionals' : 'lowUsageProfessionals';
+        const professionalsListContainer = document.getElementById(professionalsListId);
+        
+        try {
+            // Fetch professionals for the specific city that was clicked
+            const response = await fetch(`/api/admin/professionals/${cityId}`);
+            const professionals = await response.json();
+
+            // Display the fetched professionals
+            displayProfessionals(professionalsListId, cityName, professionals);
+            professionalsListContainer.style.display = 'block'; // Make the list visible
+
+        } catch (error) {
+            console.error(`Failed to fetch professionals for ${cityName}:`, error);
+        }
+    }
+
+    // Function to dynamically display the list of professionals
+    function displayProfessionals(containerId, cityName, professionals) {
+        const container = document.getElementById(containerId);
+        const cityNameSpan = container.querySelector('h4 span');
+        cityNameSpan.textContent = cityName; // Update the city name title
+
+        // Clear previous list and create a new one
+        const listWrapper = container.querySelector('.professional-item')?.parentNode;
+        if (listWrapper) {
+            listWrapper.innerHTML = ''; // Clear existing items
+
+            if (professionals.length > 0) {
+                professionals.forEach(prof => {
+                    const profDiv = document.createElement('div');
+                    profDiv.className = 'professional-item';
+                    profDiv.innerHTML = `
+                        <span>${prof.name} (${prof.title})</span>
+                        <span>Contact: ${prof.contact}</span>
+                    `;
+                    listWrapper.appendChild(profDiv);
+                });
+            } else {
+                listWrapper.innerHTML = '<p>No professionals found for this area.</p>';
+            }
+        }
+    }
+    
+    // --- Keep the original tab navigation logic ---
+    const adminNavButtons = document.querySelectorAll('.admin-nav button');
+    const adminTabs = document.querySelectorAll('.admin-tab');
+
+    adminNavButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const tabId = button.getAttribute('data-tab') + '-tab';
+            adminNavButtons.forEach(btn => btn.classList.remove('active'));
+            adminTabs.forEach(tab => tab.classList.remove('active'));
+            button.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        });
+    });
+</script>
+</body>
+</html>
